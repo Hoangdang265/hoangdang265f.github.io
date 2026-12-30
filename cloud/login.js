@@ -40,7 +40,10 @@ function install(){window.fetch=(u,o)=>{const s=typeof u==='string'?u:u.url;if(s
 const clock=t=>new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'});
 function stale(){const h=(Date.now()-B.at)/36e5,v=$('#view');let e=$('#lgold');if(h<9){if(e)e.remove();return}if(!v||!v.parentNode)return;if(!e){e=document.createElement('div');e.id='lgold';e.className='lgold';v.parentNode.insertBefore(e,v)}e.textContent=`Số liệu đã cũ ${h<48?Math.round(h)+' giờ':Math.round(h/24)+' ngày'} (gom lúc ${clock(B.at)}). Lịch cập nhật trên GitHub có thể đang dừng.`}
 const tell=()=>{window.FSCLOUD={at:B.at,text:'Số liệu lúc '+clock(B.at),logout:async()=>{await saved.del();location.reload()}}};
-async function start(){tell();if(!localStorage.fs_wl){put('fs_wl',B.wl);put('fs_custom',B.custom)}else{const have=ls('fs_custom',[]);put('fs_custom',[...have,...B.custom.filter(c=>!have.some(x=>x.id===c.id))])}
+/* Mã mới trong gói thì thêm vào danh sách trên máy này; mã người dùng đã bỏ thì không thêm lại */
+function lists(){const have=ls('fs_custom',[]),wl=ls('fs_wl',null),seen=ls('fs_seen',[]);
+  put('fs_wl',wl?[...wl,...B.wl.filter(x=>!wl.includes(x)&&!seen.includes(x))]:B.wl);put('fs_custom',[...have,...B.custom.filter(c=>!have.some(x=>x.id===c.id))]);put('fs_seen',[...new Set([...seen,...B.wl])])}
+async function start(){tell();lists()
   install();const t=$('#app'),js=t.dataset.js.split(' ');document.body.className='';$('#lgw').replaceWith(t.content.cloneNode(true));
   for(const s of js)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=s;e.onload=ok;e.onerror=()=>no(new Error(s));document.body.appendChild(e)});stale()}
 let last=Date.now();
