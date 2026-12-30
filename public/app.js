@@ -19,8 +19,8 @@ const A = [
  {id:'GOLD',name:'Vàng (USD/oz)',g:'fx',s:'yh',sym:'GC=F',cur:'$'},
 ];
 const GROUPS={custom:'Mã tự thêm',coin:'Tiền mã hóa',us:'Chứng khoán Mỹ',vn:'Chứng khoán Việt Nam',asia:'Hàn Quốc · Nhật Bản (phụ)',fx:'Ngoại tệ & Vàng'};
-const NAV=['home','port','lib'],navOf=t=>NAV.includes(t)?t:'lib'; // menu chỉ có 3 mục, các màn còn lại mở từ Tra cứu
-const TABS=[['home','Hôm nay','Chính','Mọi điều cần biết trong một trang'],['port','Danh mục','Chính','Nhập tài sản, lãi lỗ, xu hướng từng mã, hỏi Claude'],['lib','Tra cứu','Chính','Toàn bộ phần chi tiết'],['map','Bản đồ nhiệt','Thị trường','Mã nào đang tăng, giảm mạnh nhất?'],['report','Báo cáo thị trường','Thị trường','Xu hướng 5 năm của từng mã ra sao?'],['agent','AI Agent','Thị trường','Giá có thể dao động trong khoảng nào? App từng đúng bao nhiêu?'],['news','Tin tức','Thị trường','Tin nào liên quan tới mã tôi theo dõi?'],['macro','Trung tâm vĩ mô','Vì sao thị trường động','Lãi suất, tỷ giá, lạm phát đang ở mức nào?'],['chain','Hệ quả bậc 2 và 3','Vì sao thị trường động','Giá dầu, Fed, tỷ giá đổi thì kéo theo điều gì?'],['power','Động thái các thế lực','Vì sao thị trường động','Ngân hàng trung ương, quỹ lớn đang làm gì?'],['notice','Trung tâm thông báo','Rủi ro và doanh nghiệp','Có biến động lớn thì nên xử lý thế nào?'],['frag','Black Swan Monitor','Rủi ro và doanh nghiệp','Gặp cú sốc thì danh mục của tôi gãy ở đâu?'],['det','Stock Detective','Rủi ro và doanh nghiệp','Báo cáo tài chính của công ty có gì đáng ngờ?'],['swan','Thiên nga đen & Thao túng','Rủi ro và doanh nghiệp','Những vụ đổ vỡ, thao túng cũ dạy điều gì?'],['zalo','Thông báo Zalo','Cài đặt','Nhận cảnh báo qua Zalo']];
+const NAV=['home','read','port','lib'],navOf=t=>NAV.includes(t)?t:'lib'; // menu chỉ có 4 mục, các màn còn lại mở từ Tra cứu
+const TABS=[['home','Hôm nay','Chính','Mọi điều cần biết trong một trang'],['read','Đọc','Chính','Câu chuyện và bài học tài chính mỗi ngày'],['port','Danh mục','Chính','Nhập tài sản, lãi lỗ, xu hướng từng mã, hỏi Claude'],['lib','Tra cứu','Chính','Toàn bộ phần chi tiết'],['map','Bản đồ nhiệt','Thị trường','Mã nào đang tăng, giảm mạnh nhất?'],['report','Báo cáo thị trường','Thị trường','Xu hướng 5 năm của từng mã ra sao?'],['agent','AI Agent','Thị trường','Giá có thể dao động trong khoảng nào? App từng đúng bao nhiêu?'],['news','Tin tức','Thị trường','Tin nào liên quan tới mã tôi theo dõi?'],['macro','Trung tâm vĩ mô','Vì sao thị trường động','Lãi suất, tỷ giá, lạm phát đang ở mức nào?'],['chain','Hệ quả bậc 2 và 3','Vì sao thị trường động','Giá dầu, Fed, tỷ giá đổi thì kéo theo điều gì?'],['power','Động thái các thế lực','Vì sao thị trường động','Ngân hàng trung ương, quỹ lớn đang làm gì?'],['notice','Trung tâm thông báo','Rủi ro và doanh nghiệp','Có biến động lớn thì nên xử lý thế nào?'],['frag','Black Swan Monitor','Rủi ro và doanh nghiệp','Gặp cú sốc thì danh mục của tôi gãy ở đâu?'],['det','Stock Detective','Rủi ro và doanh nghiệp','Báo cáo tài chính của công ty có gì đáng ngờ?'],['swan','Thiên nga đen & Thao túng','Rủi ro và doanh nghiệp','Những vụ đổ vỡ, thao túng cũ dạy điều gì?'],['zalo','Thông báo Zalo','Cài đặt','Nhận cảnh báo qua Zalo']];
 const RANGES={'1D':'1 ngày','1M':'1 tháng','1Y':'1 năm','5Y':'5 năm'};
 const BN='https://data-api.binance.vision/api/v3/klines', YH='https://query1.finance.yahoo.com/v8/finance/chart/';
 
@@ -153,15 +153,16 @@ const FEEDS=[['VnExpress – Kinh doanh','vn','https://vnexpress.net/rss/kinh-do
  ['BBC – Business','world','https://feeds.bbci.co.uk/news/business/rss.xml'],['CNBC – Markets','world','https://www.cnbc.com/id/10000664/device/rss/rss.html'],
  ['CoinDesk','coin','https://www.coindesk.com/arc/outboundfeeds/rss/']];
 let NEWS=[];
+const plain=h=>{const t=(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim();return t.length>150?t.slice(0,150).replace(/\s\S*$/,'')+'…':t};
 async function loadNews(){
   const out=[];
   await Promise.all(FEEDS.map(async([src,cat,url])=>{
     try{
       let items;
       try{const x=await raw(url,'text');const d=new DOMParser().parseFromString(x,'text/xml');
-        items=[...d.querySelectorAll('item')].slice(0,12).map(i=>({t:i.querySelector('title')?.textContent,l:i.querySelector('link')?.textContent,d:new Date(i.querySelector('pubDate')?.textContent||0)}))}
+        items=[...d.querySelectorAll('item')].slice(0,12).map(i=>({t:i.querySelector('title')?.textContent,l:i.querySelector('link')?.textContent,d:new Date(i.querySelector('pubDate')?.textContent||0),s:plain(i.querySelector('description')?.textContent)}))}
       catch(e){if(hasProxy)throw e;const j=await (await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(url))).json();
-        items=j.items.slice(0,12).map(i=>({t:i.title,l:i.link,d:new Date(i.pubDate.replace(' ','T')+'Z')}))}
+        items=j.items.slice(0,12).map(i=>({t:i.title,l:i.link,d:new Date(i.pubDate.replace(' ','T')+'Z'),s:plain(i.description)}))}
       items.forEach(i=>out.push({...i,src,cat}));
     }catch{}}));
   NEWS=out.sort((a,b)=>b.d-a.d);
@@ -169,7 +170,7 @@ async function loadNews(){
 const ago=d=>{const m=Math.round((Date.now()-d)/60000);return isNaN(m)?'':m<60?m+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
 function newsList(filter,n=40,showAll=false){const r=rankNews().filter(x=>!filter||x.cat===filter);
   const vis=showAll?r:r.filter(x=>x.show).slice(0,Math.min(n,14)),hid=r.length-r.filter(x=>x.show).length;
-  const row=x=>`<a href="${safeUrl(x.l)}" target="_blank" rel="noopener" data-syms="${x.syms.join(',')}">${esc(x.t||'')}<small>${x.reason?`<span class="rs">${x.reason}</span> · `:''}${x.src} · ${ago(x.d)}</small></a>`;
+  const row=x=>{const l=lesFor(x.t+' '+(x.s||''));return `<div class="nw"><a href="${safeUrl(x.l)}" target="_blank" rel="noopener" data-syms="${x.syms.join(',')}">${esc(x.t||'')}${x.s?`<span class="nws">${esc(x.s)}</span>`:''}<small>${x.reason?`<span class="rs">${x.reason}</span> · `:''}${x.src} · ${ago(x.d)}</small></a>${l?`<button class="nlk" data-rd="${l.id}">Đọc thêm: ${esc(l.t)}</button>`:''}</div>`};
   if(!r.length)return '<div class="mut">Chưa tải được tin (cần chạy qua start.bat hoặc có kết nối mạng).</div>';
   return `<div class="news">${vis.map(row).join('')||'<div class="mut">Chưa có tin nào đủ quan trọng hoặc liên quan đến mã bạn theo dõi.</div>'}</div>${showAll?'':`<div class="mut" style="font-size:12px;margin-top:8px">Đã ẩn ${hid} tin ít liên quan (Agent vẫn đọc ngầm để phân tích).</div>`}`}
 

@@ -100,3 +100,6 @@ Tra cứu, mục Cài đặt, "Mở app trên điện thoại". Mặc định t�
 Thêm mã giá: mảng `A` trong `public/app.js`. Thêm chỉ số: mảng `I` trong `lib/macro.js`. Thêm mắt xích: mảng `E` trong `lib/causal.js`.
 
 Không phải lời khuyên đầu tư.
+
+## Góc đọc
+Mục **Đọc** có 20 bài học ngắn (`public/data/lessons.js`) và 34 câu chuyện có thật (`public/data/tales.js`, `public/data/stories.js`). Mỗi ngày trang chính chọn một câu chuyện và một bài học chưa đọc. Tiến độ đọc chỉ lưu trên từng máy. Muốn thêm bài: thêm một mục vào hai tệp dữ liệu đầu, ghi nguồn, rồi chạy `npm test`.

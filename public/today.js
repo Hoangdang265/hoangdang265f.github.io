@@ -35,7 +35,7 @@ const mkTile=(a,g)=>{const s=SUM[a.id]||{},x=AN[a.id],own=PORT.some(p=>p.id===a.
 function mkSum(l){const v=l.map(a=>[a,SUM[a.id]]).filter(x=>x[1]&&x[1].ok&&x[1].chg!=null);if(!v.length)return '';const u=v.filter(x=>x[1].chg>0).length,d=v.filter(x=>x[1].chg<0).length,o=[u?u+' tăng':'',d?d+' giảm':'',v.length-u-d?(v.length-u-d)+' đứng giá':''].filter(Boolean).join(', ');if(v.length<3)return o;const m=v.reduce((a,b)=>Math.abs(b[1].chg)>Math.abs(a[1].chg)?b:a);return `${o} · đổi nhiều nhất: ${esc(m[0].name)} <span class="${cls(m[1].chg)}">${pct(m[1].chg)}</span>`}
 let MKOFF=[];try{MKOFF=JSON.parse(localStorage.fs_mkoff||'[]')}catch{}
 function tdTiles(){return mkGroups(WL).map(([k,l])=>`<section class="mg${l.length<3?' s':''}" data-g="${k}"><h3><button data-mg="${k}" aria-expanded="${!MKOFF.includes(k)}"><i></i><b>${MKG[k]}</b><small>${mkSum(l)}</small><span class="ar" aria-hidden="true">›</span></button></h3>${MKOFF.includes(k)?'':`<div class="mts">${l.map(a=>mkTile(a,k)).join('')}</div>`}</section>`).join('')||'<p class="mut">Danh sách trống. Hãy thêm mã ở ô phía trên.</p>'}
-function homeHTML(){return `<section id="tdH" class="tdH" aria-label="Tóm tắt"></section><section class="panel tdW" id="tdW"></section><div class="td"><div class="tdc">
+function homeHTML(){return `<section id="tdH" class="tdH" aria-label="Tóm tắt"></section><section class="panel tdR" id="tdR" aria-label="Đọc hôm nay"></section><section class="panel tdW" id="tdW"></section><div class="td"><div class="tdc">
   <section class="panel tdA" id="tdA"></section>
   <section class="panel tdM toolbar2"><div class="tdh"><h2>Thị trường tôi theo dõi</h2><div class="seg" id="mkv"><button data-v="tile">Gọn</button><button data-v="chart">Biểu đồ lớn</button></div></div>
    <div class="bar" style="margin:0 0 12px"><span class="sugw"><input id="addin" aria-label="Thêm mã" placeholder="Thêm mã hoặc tên: FPT, Vinamilk, TSLA…" autocomplete="off"><div class="sug" id="sug" hidden></div></span><button id="addbtn" class="pri">Thêm</button><div class="seg" id="rseg"></div><span id="addmsg" class="mut" role="status"></span></div>
@@ -48,7 +48,7 @@ function drawMarket(){if(!$('#mkt'))return;const c=MKV==='chart';$('#mkt').hidde
   if(c){syncHome();return}destroyHome();put('#mkt',tdTiles());document.querySelectorAll('.mt').forEach(e=>{const id=e.dataset.id,p=SUM[id]&&SUM[id].price,o=TLAST[id];if(o!=null&&p!==o)e.classList.add(p>o?'fl-up':'fl-dn');TLAST[id]=p})}
 function drawToday(){if(tab!=='home'||!$('#tdA'))return;
   const it=GS&&GS.items||[];ATT=attention({n:ntOpen(),shocks:GS&&GS.shocks||[],stress:it.filter(i=>i.state==='stress').map(i=>i.n),port:HP,frag:FG,sig:AG&&AG.alerts||[],al:GS&&GS.alerts||[]});
-  put('#tdH',tdHead());drawPlan();put('#tdA',tdAtt());put('#tdP',tdPort());put('#tdE',tdEco());put('#tdN',newsList(null,6))}
+  put('#tdH',tdHead());put('#tdR',issueHTML());drawPlan();put('#tdA',tdAtt());put('#tdP',tdPort());put('#tdE',tdEco());put('#tdN',newsList(null,6))}
 async function loadToday(force){drawToday();loadPlan(force);
   if(force||Date.now()-GSAT>3e5){GSAT=Date.now();gil('snapshot').then(s=>{if(s.ok&&s.items.some(i=>i.value!=null))GS=s;else GSAT=Date.now()-28e4;drawToday()})}
   if(!PORT.some(p=>p.qty>0)){HP=FG=null;drawToday();return}
