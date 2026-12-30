@@ -1,0 +1,35 @@
+name: Cập nhật số liệu
+on:
+  schedule:
+    - cron: '17 0-16 * * *' # mỗi giờ từ 7:17 đến 23:17 giờ Việt Nam, tránh đầu giờ vì GitHub hay trễ
+  workflow_dispatch:
+concurrency: { group: cap-nhat, cancel-in-progress: false }
+permissions: { contents: read, pages: write, id-token: write }
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: { name: github-pages, url: '${{ steps.dang.outputs.page_url }}' }
+    env:
+      CO_CLAUDE: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - uses: actions/cache/restore@v6 # dữ liệu cũ, đã khóa bằng mật khẩu
+        with: { path: _state, key: 'state-${{ github.run_id }}', restore-keys: state- }
+      - if: env.CO_CLAUDE == 'true'
+        run: npm install -g @anthropic-ai/claude-code
+      - run: node cloud/build.js
+        env:
+          FS_USER: ${{ secrets.FS_USER }}
+          FS_PASS: ${{ secrets.FS_PASS }}
+          FS_WATCH: ${{ secrets.FS_WATCH }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      - uses: actions/cache/save@v6
+        with: { path: _state, key: 'state-${{ github.run_id }}-${{ github.run_attempt }}' }
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: _site }
+      - id: dang
+        uses: actions/deploy-pages@v5
