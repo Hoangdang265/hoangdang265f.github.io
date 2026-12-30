@@ -6,7 +6,17 @@ on:
 concurrency: { group: cap-nhat, cancel-in-progress: false }
 permissions: { contents: read, pages: write, id-token: write }
 jobs:
+  kiem: # chưa nhập tài khoản, mật khẩu thì bỏ qua, không báo lỗi mỗi giờ
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs: { du: '${{ steps.x.outputs.du }}' }
+    steps:
+      - id: x
+        env: { DU: "${{ secrets.FS_USER != '' && secrets.FS_PASS != '' }}" }
+        run: echo "du=$DU" >> "$GITHUB_OUTPUT"
   chay:
+    needs: kiem
+    if: needs.kiem.outputs.du == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     environment: { name: github-pages, url: '${{ steps.dang.outputs.page_url }}' }
